@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolation Forest Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Isolation Forest Explorer</h1>
+  <p>Load a dataset, then move the sliders. Points that the forest isolates in very few random splits are flagged as anomalies.</p>
+</header>
+<div class="layout">
+  <aside class="controls" aria-label="Settings">
+    <section>
+      <h2>1. Data</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".csv,text/csv">
+        <span><b>Choose a CSV</b> or drop it here</span>
+        <small>Up to 5 MB and 50,000 rows. Text columns are ignored.</small>
+      </label>
+      <p class="label">Or try an example</p>
+      <div class="examples" id="examples"></div>
+    </section>
+    <section id="modelControls" hidden>
+      <h2>2. Model</h2>
+      <div class="field">
+        <div class="row"><label for="contamination">Expected share of anomalies</label><output id="contaminationOut">5.0%</output></div>
+        <input type="range" id="contamination" min="0.005" max="0.5" step="0.005" value="0.05">
+        <label class="check"><input type="checkbox" id="autoContamination"> Let the model decide (threshold 0.5)</label>
+        <small>Higher values flag more points. This sets where the cut-off falls, not how scores are computed.</small>
+      </div>
+      <div class="field">
+        <div class="row"><label for="estimators">Number of trees</label><output id="estimatorsOut">100</output></div>
+        <input type="range" id="estimators" min="10" max="500" step="10" value="100">
+        <small>More trees give steadier scores but take longer.</small>
+      </div>
+    </section>
+    <section id="featureControls" hidden>
+      <h2>3. Columns</h2>
+      <p class="label">Features the model uses</p>
+      <div class="features" id="features"></div>
+      <div class="field">
+        <label for="labelColumn" class="label">Known anomaly column (optional)</label>
+        <select id="labelColumn"></select>
+        <small>If your data already marks anomalies (1 = anomaly), the tool reports precision and recall.</small>
+      </div>
+    </section>
+  </aside>
+  <main>
+    <p id="status" role="status" class="status">Pick an example to begin.</p>
+    <p id="error" role="alert" class="error" hidden></p>
+    <div id="results" hidden>
+      <div class="summary" id="summary"></div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Data points</h2>
+          <div class="axes">
+            <label>X <select id="axisX"></select></label>
+            <label>Y <select id="axisY"></select></label>
+            <label>Colour <select id="colorMode">
+              <option value="class">Normal vs anomaly</option>
+              <option value="score">Anomaly score</option></select></label>
+          </div>
+        </div>
+        <div id="scatter" class="plot tall"></div>
+      </section>
+      <div class="two">
+        <section class="panel">
+          <h2>Score distribution</h2>
+          <div id="histogram" class="plot"></div>
+        </section>
+        <section class="panel">
+          <h2>Most anomalous rows</h2>
+          <div class="table-wrap"><table id="topTable"></table></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
