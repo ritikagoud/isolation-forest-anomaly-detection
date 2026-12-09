@@ -83,9 +83,3 @@ gcloud run deploy iforest --source . --allow-unauthenticated --max-instances 1
 ```
 Keep a single instance (`--max-instances 1`) for the same in-memory-cache reason as above. If you
 scale out, the client's automatic re-upload keeps the app working, just less efficiently.
-
-## Limitations
-
-- Isolation Forest is unsupervised: "anomaly" means "rare and easy to isolate", which may not match what matters in your domain. Use the known-anomaly column to check.
-- Very high-dimensional or categorical data needs preprocessing first (only numeric columns are used).
-- Uploaded files are kept in memory only and are discarded when the server restarts.
